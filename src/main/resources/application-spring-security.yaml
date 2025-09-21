@@ -1,0 +1,8 @@
+# config Spring Security - Spring Boot автоматически создаст JwtDecoder по issuer-uri.
+# вместо этого написали @Bean public ReactiveJwtDecoder reactiveJwtDecoder() потому нужно WebFlux
+#spring:
+#  security:
+#    oauth2:
+#      resourceserver: # Это для Resource Server, то есть для проверки JWT в твоём микросервисе.
+#        jwt:
+#          issuer-uri: http://localhost:8080/realms/armhub

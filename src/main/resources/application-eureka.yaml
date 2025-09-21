@@ -1,0 +1,7 @@
+
+eureka:
+  client:
+    service-url:
+      # URL сервера Eureka, к которому будет подключаться клиент
+      # Здесь localhost:8761 — это адрес локального Eureka-сервера
+      defaultZone: http://localhost:8761/eureka/
