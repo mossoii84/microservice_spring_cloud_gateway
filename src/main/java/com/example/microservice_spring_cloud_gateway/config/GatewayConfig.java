@@ -12,32 +12,15 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                // с порта 8080 перекинет на /api/test
-                .route("redirect_to_api_test", r -> r.path("/")
-                        .filters(f -> f.rewritePath("/", "/api/test"))
-                        .uri("http://localhost:8080"))
+                // с 8080/api/test => перекинет на 7077/api/test-gatway
+                .route("rewrite_example",
+                        r -> r.path("/api/test")
+                                .filters(f -> f.rewritePath("/api/test", "/api/test-gatway"))// Применяем фильтр переписывания пути
+                                .uri("http://localhost:7077")) // Все подходящие запросы будут проксированы на этот URI
 
                 .route("host_route",  // Host Route
                         r -> r.host("*.myhost.org") //Применяется, если хост запроса соответствует шаблону *.myhost.org
                           .uri("https://httpbin.org"))      // Gateway перенаправляет (проксирует) запрос на этот адрес.
-
-                .route("rewrite_route",  // Rewrite Route
-                         r -> r.host("*.rewrite.org")
-                           .filters(f -> f.rewritePath(   // Применяем фильтр переписывания пути
-                                   "/foo/(?<segment>.*)", // шаблон входящего пути
-                                   "/${segment}"))        // на что переписываем
-                           .uri("https://httpbin.org"))
-
-
-                .route("circuitbreaker_fallback_route",
-                        // Применяется, если хост запроса соответствует шаблону *.circuitbreakerfallback.org
-                        r -> r.host("*.circuitbreakerfallback.org")
-                                // Применяем фильтр Circuit Breaker
-                         .filters(f -> f.circuitBreaker(c -> c.setName("slowcmd") // имя команды Circuit Breaker (можно для логов и метрик)
-                                .setFallbackUri("forward:/circuitbreakerfallback"))) // путь для fallback, если основной сервис недоступен
-
-                         // Все подходящие запросы будут проксированы на этот URI
-                        .uri("http://httpbin.org"))
                 .build();
     }
 }
